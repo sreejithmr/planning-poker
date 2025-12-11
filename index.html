@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Poker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            color: #999;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .emoji {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .card-selector {
+            margin-bottom: 20px;
+        }
+
+        .card-selector-toggle {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .card-selector-toggle:hover {
+            background: #e8e8e8;
+        }
+
+        .card-selector-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .card-selector-content.open {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .card-option {
+            aspect-ratio: 2/3;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .card-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+        }
+
+        .card-selector-actions {
+            display: flex;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-small.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-small.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .selected-count {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emoji">🎯</div>
+        <h1>Planning Poker</h1>
+        <p class="subtitle">Collaborate with your team on story point estimation</p>
+
+        <div class="form-group">
+            <label for="createPlayerName">Your Name</label>
+            <input type="text" id="createPlayerName" placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="roomName">Room Name</label>
+            <input type="text" id="roomName" placeholder="Enter room name">
+        </div>
+
+        <div class="card-selector">
+            <div class="card-selector-toggle" id="cardSelectorToggle">
+                <span>Customize Card Values <span class="selected-count" id="selectedCount">(13 selected)</span></span>
+                <span id="toggleIcon">▼</span>
+            </div>
+            <div class="card-selector-content" id="cardSelectorContent">
+                <div class="card-grid" id="cardGrid">
+                    <!-- Cards will be dynamically populated here -->
+                </div>
+                <div class="card-selector-actions">
+                    <button class="btn-small primary" id="selectDefaultBtn">Use Default (Fibonacci)</button>
+                    <button class="btn-small secondary" id="selectAllBtn">Select All</button>
+                    <button class="btn-small secondary" id="clearAllBtn">Clear All</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="createRoomBtn">Create Room</button>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <div class="form-group">
+            <label for="joinPlayerName">Your Name</label>
+            <input type="text" id="joinPlayerName" placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="roomId">Room ID</label>
+            <input type="text" id="roomId" placeholder="Enter room ID to join">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-secondary" id="joinRoomBtn">Join Room</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+
+        const createPlayerNameInput = document.getElementById('createPlayerName');
+        const joinPlayerNameInput = document.getElementById('joinPlayerName');
+        const roomNameInput = document.getElementById('roomName');
+        const roomIdInput = document.getElementById('roomId');
+        const createRoomBtn = document.getElementById('createRoomBtn');
+        const joinRoomBtn = document.getElementById('joinRoomBtn');
+
+        // Card selector
+        const ALL_CARDS = {{ all_card_values|tojson }};
+        const DEFAULT_CARDS = {{ default_card_values|tojson }};
+        let selectedCards = [...DEFAULT_CARDS];
+
+        const cardGrid = document.getElementById('cardGrid');
+        const cardSelectorToggle = document.getElementById('cardSelectorToggle');
+        const cardSelectorContent = document.getElementById('cardSelectorContent');
+        const toggleIcon = document.getElementById('toggleIcon');
+        const selectedCount = document.getElementById('selectedCount');
+        const selectDefaultBtn = document.getElementById('selectDefaultBtn');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        // Populate card grid
+        ALL_CARDS.forEach(value => {
+            const card = document.createElement('div');
+            card.className = 'card-option';
+            card.textContent = value;
+            card.dataset.value = value;
+
+            if (DEFAULT_CARDS.includes(value)) {
+                card.classList.add('selected');
+            }
+
+            card.addEventListener('click', () => toggleCard(card, value));
+            cardGrid.appendChild(card);
+        });
+
+        function toggleCard(cardElement, value) {
+            if (selectedCards.includes(value)) {
+                selectedCards = selectedCards.filter(v => v !== value);
+                cardElement.classList.remove('selected');
+            } else {
+                selectedCards.push(value);
+                cardElement.classList.add('selected');
+            }
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            selectedCount.textContent = `(${selectedCards.length} selected)`;
+        }
+
+        // Toggle card selector
+        cardSelectorToggle.addEventListener('click', () => {
+            cardSelectorContent.classList.toggle('open');
+            toggleIcon.textContent = cardSelectorContent.classList.contains('open') ? '▲' : '▼';
+        });
+
+        // Select default cards
+        selectDefaultBtn.addEventListener('click', () => {
+            selectedCards = [...DEFAULT_CARDS];
+            document.querySelectorAll('.card-option').forEach(card => {
+                if (DEFAULT_CARDS.includes(card.dataset.value)) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            updateSelectedCount();
+        });
+
+        // Select all cards
+        selectAllBtn.addEventListener('click', () => {
+            selectedCards = [...ALL_CARDS];
+            document.querySelectorAll('.card-option').forEach(card => {
+                card.classList.add('selected');
+            });
+            updateSelectedCount();
+        });
+
+        // Clear all cards
+        clearAllBtn.addEventListener('click', () => {
+            selectedCards = [];
+            document.querySelectorAll('.card-option').forEach(card => {
+                card.classList.remove('selected');
+            });
+            updateSelectedCount();
+        });
+
+        createRoomBtn.addEventListener('click', () => {
+            const playerName = createPlayerNameInput.value.trim();
+            const roomName = roomNameInput.value.trim() || 'Planning Poker Room';
+
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            if (selectedCards.length === 0) {
+                alert('Please select at least one card value');
+                return;
+            }
+
+            localStorage.setItem('playerName', playerName);
+            socket.emit('create_room', {
+                room_name: roomName,
+                card_values: selectedCards
+            });
+        });
+
+        joinRoomBtn.addEventListener('click', () => {
+            const playerName = joinPlayerNameInput.value.trim();
+            const roomId = roomIdInput.value.trim();
+
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            if (!roomId) {
+                alert('Please enter a room ID');
+                return;
+            }
+
+            localStorage.setItem('playerName', playerName);
+            window.location.href = `/room/${roomId}?name=${encodeURIComponent(playerName)}`;
+        });
+
+        socket.on('room_created', (data) => {
+            const playerName = createPlayerNameInput.value.trim();
+            window.location.href = `/room/${data.room_id}?name=${encodeURIComponent(playerName)}`;
+        });
+
+        socket.on('error', (data) => {
+            alert(data.message);
+        });
+
+        // Allow Enter key to create/join
+        createPlayerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                createRoomBtn.click();
+            }
+        });
+
+        roomNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                createRoomBtn.click();
+            }
+        });
+
+        joinPlayerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                joinRoomBtn.click();
+            }
+        });
+
+        roomIdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                joinRoomBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

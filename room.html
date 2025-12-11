@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning Poker Room</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .room-info h1 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .room-id {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .room-id-value {
+            font-weight: 600;
+            color: #667eea;
+            user-select: all;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .voting-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+            transform: translateY(-10px);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a5a;
+        }
+
+        .players-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .players-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .player-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .player-vote {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .player-vote.hidden {
+            background: #e0e0e0;
+            color: #999;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="room-info">
+                <h1 id="roomName">Loading...</h1>
+                <p class="room-id">Room ID: <span class="room-id-value" id="roomId">{{ room_id }}</span></p>
+            </div>
+            <div class="header-actions">
+                <button class="copy-btn" id="copyRoomBtn">Copy Room ID</button>
+                <button class="btn-danger" id="leaveRoomBtn">Leave Room</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="voting-section">
+        <h2 style="margin-bottom: 20px; color: #333;">Select Your Vote</h2>
+        <div class="cards-container" id="cardsContainer"></div>
+        <div class="controls">
+            <button class="btn-primary" id="revealBtn">Reveal Votes</button>
+            <button class="btn-secondary" id="resetBtn">Reset Round</button>
+        </div>
+    </div>
+
+    <div class="players-section">
+        <h2>Players (<span id="playerCount">0</span>)</h2>
+        <div class="players-grid" id="playersGrid"></div>
+    </div>
+
+    <div class="results-section hidden" id="resultsSection">
+        <h2>Results</h2>
+        <div class="results-stats" id="resultsStats"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        const roomId = "{{ room_id }}";
+        const urlParams = new URLSearchParams(window.location.search);
+        const playerName = urlParams.get('name') || localStorage.getItem('playerName') || 'Anonymous';
+
+        let gameState = null;
+        let myPlayerId = null;
+        let cardValues = [];
+        let myCurrentVote = null;
+
+        // Join room on load
+        socket.emit('join_room', { room_id: roomId, player_name: playerName });
+
+        // Socket event handlers
+        socket.on('joined_room', (data) => {
+            myPlayerId = data.player_id;
+            gameState = data.game_state;
+            cardValues = data.card_values;
+            renderCards();
+            updateUI();
+        });
+
+        socket.on('player_joined', (data) => {
+            gameState = data.game_state;
+            updateUI();
+        });
+
+        socket.on('player_left', (data) => {
+            gameState = data.game_state;
+            updateUI();
+        });
+
+        socket.on('vote_cast', (data) => {
+            gameState = data.game_state;
+            updateUI();
+        });
+
+        socket.on('votes_revealed', (data) => {
+            gameState = data.game_state;
+            updateResults(data.results);
+            updateUI();
+        });
+
+        socket.on('votes_reset', (data) => {
+            gameState = data.game_state;
+            myCurrentVote = null;  // Clear local vote
+            document.getElementById('resultsSection').classList.add('hidden');
+            updateUI();
+        });
+
+        socket.on('error', (data) => {
+            alert(data.message);
+        });
+
+        // Render voting cards
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            cardValues.forEach(value => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.textContent = value;
+                card.onclick = () => selectCard(value);
+                container.appendChild(card);
+            });
+        }
+
+        function selectCard(value) {
+            if (gameState.revealed) return;
+
+            // Store the vote locally
+            myCurrentVote = value;
+
+            socket.emit('cast_vote', { room_id: roomId, vote: value });
+
+            // Update UI immediately
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.textContent === value) {
+                    card.classList.add('selected');
+                }
+            });
+        }
+
+        function updateUI() {
+            if (!gameState) return;
+
+            // Update room name
+            document.getElementById('roomName').textContent = gameState.room_name;
+            document.getElementById('roomId').textContent = gameState.room_id;
+
+            // Update player count
+            document.getElementById('playerCount').textContent = gameState.player_count;
+
+            // Update players grid
+            const playersGrid = document.getElementById('playersGrid');
+            playersGrid.innerHTML = '';
+
+            const playerEntries = Object.entries(gameState.players);
+
+            playerEntries.forEach(([playerId, player]) => {
+                const playerCard = document.createElement('div');
+                playerCard.className = 'player-card';
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'player-name';
+                nameDiv.textContent = player.name + (playerId === myPlayerId ? ' (You)' : '');
+
+                const voteDiv = document.createElement('div');
+                voteDiv.className = 'player-vote';
+
+                if (playerId in gameState.votes) {
+                    voteDiv.textContent = gameState.votes[playerId];
+                    if (!gameState.revealed && gameState.votes[playerId] === '✓') {
+                        voteDiv.classList.add('hidden');
+                    }
+                } else {
+                    voteDiv.textContent = '-';
+                    voteDiv.classList.add('hidden');
+                }
+
+                playerCard.appendChild(nameDiv);
+                playerCard.appendChild(voteDiv);
+                playersGrid.appendChild(playerCard);
+            });
+
+            // Update selected card using locally stored vote
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Use myCurrentVote if not revealed, otherwise use the actual vote from server
+            if (myCurrentVote && !gameState.revealed) {
+                document.querySelectorAll('.card').forEach(card => {
+                    if (card.textContent === myCurrentVote) {
+                        card.classList.add('selected');
+                    }
+                });
+            } else if (gameState.revealed && myPlayerId in gameState.votes) {
+                const myVote = gameState.votes[myPlayerId];
+                document.querySelectorAll('.card').forEach(card => {
+                    if (card.textContent === myVote) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+        }
+
+        function updateResults(results) {
+            if (!results) return;
+
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsStats = document.getElementById('resultsStats');
+            resultsSection.classList.remove('hidden');
+            resultsStats.innerHTML = '';
+
+            if (results.average !== undefined) {
+                addStatCard('Average', results.average);
+                addStatCard('Min', results.min);
+                addStatCard('Max', results.max);
+            }
+
+            addStatCard('Total Votes', results.total_votes);
+
+            // Show distribution
+            if (results.distribution) {
+                const distText = Object.entries(results.distribution)
+                    .map(([vote, count]) => `${vote}: ${count}`)
+                    .join(', ');
+                const distCard = document.createElement('div');
+                distCard.className = 'stat-card';
+                distCard.style.gridColumn = '1 / -1';
+                distCard.innerHTML = `<div class="stat-label">Distribution</div><div class="stat-value" style="font-size: 1em;">${distText}</div>`;
+                resultsStats.appendChild(distCard);
+            }
+        }
+
+        function addStatCard(label, value) {
+            const statsContainer = document.getElementById('resultsStats');
+            const card = document.createElement('div');
+            card.className = 'stat-card';
+            card.innerHTML = `
+                <div class="stat-value">${value}</div>
+                <div class="stat-label">${label}</div>
+            `;
+            statsContainer.appendChild(card);
+        }
+
+        // Button handlers
+        document.getElementById('revealBtn').onclick = () => {
+            socket.emit('reveal_votes', { room_id: roomId });
+        };
+
+        document.getElementById('resetBtn').onclick = () => {
+            socket.emit('reset_votes', { room_id: roomId });
+        };
+
+        document.getElementById('leaveRoomBtn').onclick = () => {
+            socket.emit('leave_room', { room_id: roomId });
+            window.location.href = '/';
+        };
+
+        document.getElementById('copyRoomBtn').onclick = () => {
+            const roomIdText = document.getElementById('roomId').textContent;
+            navigator.clipboard.writeText(roomIdText).then(() => {
+                const btn = document.getElementById('copyRoomBtn');
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        };
+
+        // Handle page unload
+        window.addEventListener('beforeunload', () => {
+            socket.emit('leave_room', { room_id: roomId });
+        });
+    </script>
+</body>
+</html>
